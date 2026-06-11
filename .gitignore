@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Test artifacts
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+**/.DS_Store
+
+# Backup
+*.bak
+*-backup/
+
+# Claude agent memory (런타임 생성물, 공유 불필요)
+.claude/agent-memory/
+.claude/settings.local.json

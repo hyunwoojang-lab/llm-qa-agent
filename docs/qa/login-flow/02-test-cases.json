@@ -1,0 +1,1163 @@
+{
+  "feature": "login-flow",
+  "version": "1.0",
+  "generated": "2026-06-08",
+  "environment": {
+    "url": "https://the-internet.herokuapp.com/login",
+    "valid_credentials": {
+      "username": "tomsmith",
+      "password": "SuperSecretPassword!"
+    },
+    "platforms": ["web", "mobile"],
+    "automation_tool": "Playwright + TypeScript",
+    "browser": "Chrome Evergreen",
+    "viewports": {
+      "web": "1920x1080",
+      "mobile": ["390x844", "412x915"]
+    }
+  },
+  "summary": {
+    "total": 30,
+    "by_priority": { "P0": 7, "P1": 17, "P2": 6 },
+    "by_type": {
+      "Positive": 5,
+      "Negative": 15,
+      "Security": 5,
+      "Performance": 1,
+      "Boundary": 4
+    },
+    "by_platform": { "Both": 25, "Web": 1, "Mobile": 3 },
+    "automatable": 28,
+    "manual_only": 1
+  },
+  "test_cases": [
+    {
+      "id": "TC-LOGIN-001",
+      "title": "유효한 자격증명으로 로그인 성공 후 /secure 페이지 이동",
+      "priority": "P0",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-1"],
+      "ac_ref": ["US-001-AC-01"],
+      "type": "Positive",
+      "preconditions": [
+        "로그인 페이지(https://the-internet.herokuapp.com/login)에 접근 가능한 상태",
+        "로그아웃 상태 (세션 없음)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \"tomsmith\"를 입력한다",
+          "expected": "Username 필드에 \"tomsmith\"가 입력된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드에 \"SuperSecretPassword!\"를 입력한다",
+          "expected": "Password 필드에 입력값이 마스킹(●●●)으로 표시된다"
+        },
+        {
+          "step": 4,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "로그인 요청이 처리된다"
+        }
+      ],
+      "expected_result": "URL이 \"/secure\"로 변경되고, \"You logged into a secure area!\" 메시지가 화면에 표시되며, \"Logout\" 버튼이 표시된다",
+      "test_data": {
+        "username": "tomsmith",
+        "password": "SuperSecretPassword!"
+      },
+      "tags": ["smoke", "regression", "auth", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-002",
+      "title": "로그인 성공 후 로그인 페이지 재접근 시 /secure로 자동 리다이렉트",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-1"],
+      "ac_ref": ["US-001-AC-02"],
+      "type": "Positive",
+      "preconditions": [
+        "유효한 자격증명(tomsmith / SuperSecretPassword!)으로 로그인하여 /secure 페이지에 있는 상태"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "주소창에 https://the-internet.herokuapp.com/login 을 직접 입력하고 이동한다",
+          "expected": "로그인 요청이 처리된다"
+        }
+      ],
+      "expected_result": "/login 페이지에 머물지 않고 /secure 페이지로 자동 리다이렉트되며, 로그인 폼이 표시되지 않는다",
+      "test_data": {},
+      "tags": ["regression", "auth", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-003",
+      "title": "로그인 응답 시간이 3초 이내인지 확인",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-1"],
+      "ac_ref": ["US-001-AC-01"],
+      "type": "Performance",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태",
+        "로그아웃 상태 (세션 없음)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \"tomsmith\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드에 \"SuperSecretPassword!\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 4,
+          "action": "\"Login\" 버튼 클릭 시각을 기록하고 클릭한다",
+          "expected": "로그인 요청이 전송된다"
+        },
+        {
+          "step": 5,
+          "action": "/secure 페이지가 표시된 시각을 기록한다",
+          "expected": "응답 완료 시각이 기록된다"
+        }
+      ],
+      "expected_result": "\"Login\" 버튼 클릭부터 /secure 페이지 완전 로드까지 경과 시간이 3,000ms(3초) 이내이다",
+      "test_data": {
+        "username": "tomsmith",
+        "password": "SuperSecretPassword!",
+        "performance_threshold_ms": 3000
+      },
+      "tags": ["performance", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-004",
+      "title": "Username 16자(최댓값) 입력으로 로그인 시도 시 정상 처리",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-1"],
+      "ac_ref": ["US-001-AC-01"],
+      "type": "Boundary",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태",
+        "로그아웃 상태 (세션 없음)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 16자 문자열(\"1234567890123456\")을 입력한다",
+          "expected": "16자가 모두 입력된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드에 임의의 값(\"wrongpassword1\")을 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 4,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "로그인 요청이 처리된다"
+        }
+      ],
+      "expected_result": "16자 입력이 잘려 나가지 않고 그대로 서버로 전송되며, 서버에서 \"Your username is invalid!\" 에러 메시지가 표시된다",
+      "test_data": {
+        "username": "1234567890123456",
+        "password": "wrongpassword1",
+        "username_length": 16,
+        "boundary": "max"
+      },
+      "tags": ["regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-005",
+      "title": "존재하지 않는 username 입력 시 에러 메시지 표시",
+      "priority": "P0",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-2"],
+      "ac_ref": ["US-002-AC-01"],
+      "type": "Negative",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태",
+        "로그아웃 상태 (세션 없음)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \"invaliduser\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드에 \"anypassword\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 4,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "로그인 요청이 처리된다"
+        }
+      ],
+      "expected_result": "URL이 /login에 머물고, 에러 메시지 \"Your username is invalid!\"가 화면에 표시되며, Username 필드와 Password 필드가 모두 빈 값으로 초기화된다",
+      "test_data": {
+        "username": "invaliduser",
+        "password": "anypassword"
+      },
+      "tags": ["smoke", "regression", "auth", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-006",
+      "title": "대소문자 변형 username 입력 시 로그인 실패",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-2"],
+      "ac_ref": ["US-002-AC-01"],
+      "type": "Negative",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태",
+        "로그아웃 상태 (세션 없음)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \"TomSmith\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드에 \"SuperSecretPassword!\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 4,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "로그인 요청이 처리된다"
+        }
+      ],
+      "expected_result": "URL이 /login에 머물고, 에러 메시지 \"Your username is invalid!\"가 표시되며 (대소문자 구분 적용), 두 필드가 모두 초기화된다",
+      "test_data": {
+        "username": "TomSmith",
+        "password": "SuperSecretPassword!"
+      },
+      "tags": ["regression", "auth", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-007",
+      "title": "username 앞뒤 공백 포함 입력 시 로그인 실패 (trim 없음)",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-2"],
+      "ac_ref": ["US-002-AC-01"],
+      "type": "Negative",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태",
+        "로그아웃 상태 (세션 없음)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \" tomsmith\"(앞에 공백 1개 포함)를 입력한다",
+          "expected": "공백 포함 값이 입력된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드에 \"SuperSecretPassword!\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 4,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "로그인 요청이 처리된다"
+        }
+      ],
+      "expected_result": "trim 없이 \" tomsmith\" 그대로 전송되어 인증에 실패하고, 에러 메시지 \"Your username is invalid!\"가 표시되며, 두 필드가 모두 초기화된다",
+      "test_data": {
+        "username": " tomsmith",
+        "password": "SuperSecretPassword!"
+      },
+      "tags": ["regression", "auth", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-008",
+      "title": "Username 17자(최댓값+1) 입력 시 입력 차단 또는 오류 처리",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-2"],
+      "ac_ref": ["US-002-AC-01"],
+      "type": "Boundary",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태",
+        "로그아웃 상태 (세션 없음)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 17자 문자열(\"12345678901234567\")을 붙여넣기 시도한다",
+          "expected": "입력 시도된다"
+        },
+        {
+          "step": 3,
+          "action": "필드에 실제 입력된 문자 수를 확인한다",
+          "expected": "최대 16자까지만 입력된다"
+        }
+      ],
+      "expected_result": "Username 필드에 최대 16자까지만 입력 가능하며, 17번째 문자부터는 입력이 차단된다. 또는, 17자 입력 후 \"Login\" 클릭 시 최대 길이 초과 에러 메시지가 표시된다",
+      "test_data": {
+        "username": "12345678901234567",
+        "username_length": 17,
+        "boundary": "max+1"
+      },
+      "tags": ["regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-009",
+      "title": "로그인 실패 후 Username과 Password 필드 모두 초기화 확인",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-2"],
+      "ac_ref": ["US-002-AC-02"],
+      "type": "Negative",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태",
+        "로그아웃 상태 (세션 없음)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \"wronguser\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드에 \"wrongpassword\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 4,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "로그인 실패 처리된다"
+        },
+        {
+          "step": 5,
+          "action": "에러 메시지 표시 후 Username 필드의 값을 확인한다",
+          "expected": "빈 문자열(\"\")이다"
+        },
+        {
+          "step": 6,
+          "action": "Password 필드의 값을 확인한다",
+          "expected": "빈 문자열(\"\")이다"
+        }
+      ],
+      "expected_result": "로그인 실패 후 Username 필드와 Password 필드가 모두 빈 값으로 초기화되며, 이전에 입력한 값이 필드에 남아 있지 않는다",
+      "test_data": {
+        "username": "wronguser",
+        "password": "wrongpassword"
+      },
+      "tags": ["regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-010",
+      "title": "유효한 username에 잘못된 password 입력 시 에러 메시지 표시",
+      "priority": "P0",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-3"],
+      "ac_ref": ["US-003-AC-01"],
+      "type": "Negative",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태",
+        "로그아웃 상태 (세션 없음)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \"tomsmith\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드에 \"wrongpassword\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 4,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "로그인 요청이 처리된다"
+        }
+      ],
+      "expected_result": "URL이 /login에 머물고, 에러 메시지 \"Your password is invalid!\"가 화면에 표시되며, Username 필드와 Password 필드가 모두 빈 값으로 초기화된다",
+      "test_data": {
+        "username": "tomsmith",
+        "password": "wrongpassword"
+      },
+      "tags": ["smoke", "regression", "auth", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-011",
+      "title": "대소문자 변형 password 입력 시 로그인 실패",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-3"],
+      "ac_ref": ["US-003-AC-01"],
+      "type": "Negative",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태",
+        "로그아웃 상태 (세션 없음)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \"tomsmith\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드에 \"supersecretpassword!\"를 입력한다 (소문자 변형)",
+          "expected": "입력된다"
+        },
+        {
+          "step": 4,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "로그인 요청이 처리된다"
+        }
+      ],
+      "expected_result": "URL이 /login에 머물고, 에러 메시지 \"Your password is invalid!\"가 표시되며 (대소문자 구분 적용), 두 필드가 모두 초기화된다",
+      "test_data": {
+        "username": "tomsmith",
+        "password": "supersecretpassword!"
+      },
+      "tags": ["regression", "auth", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-012",
+      "title": "password 앞뒤 공백 포함 입력 시 로그인 실패 (trim 없음)",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-3"],
+      "ac_ref": ["US-003-AC-01"],
+      "type": "Negative",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태",
+        "로그아웃 상태 (세션 없음)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \"tomsmith\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드에 \" SuperSecretPassword!\"(앞에 공백 1개 포함)를 입력한다",
+          "expected": "공백 포함 값이 입력된다"
+        },
+        {
+          "step": 4,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "로그인 요청이 처리된다"
+        }
+      ],
+      "expected_result": "trim 없이 \" SuperSecretPassword!\" 그대로 전송되어 인증에 실패하고, 에러 메시지 \"Your password is invalid!\"가 표시되며, 두 필드가 모두 초기화된다",
+      "test_data": {
+        "username": "tomsmith",
+        "password": " SuperSecretPassword!"
+      },
+      "tags": ["regression", "auth", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-013",
+      "title": "Password 17자(최댓값+1) 입력 시 입력 차단 또는 오류 처리",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-3"],
+      "ac_ref": ["US-003-AC-01"],
+      "type": "Boundary",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태",
+        "로그아웃 상태 (세션 없음)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \"tomsmith\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드에 17자 문자열(\"aaaaaaaaaaaaaaaaa\")을 붙여넣기 시도한다",
+          "expected": "입력 시도된다"
+        },
+        {
+          "step": 4,
+          "action": "필드에 실제 입력된 문자 수를 확인한다",
+          "expected": "최대 16자까지만 입력된다"
+        }
+      ],
+      "expected_result": "Password 필드에 최대 16자까지만 입력 가능하며, 17번째 문자부터는 입력이 차단된다. 또는, 17자 입력 후 \"Login\" 클릭 시 최대 길이 초과 에러 메시지가 표시된다",
+      "test_data": {
+        "username": "tomsmith",
+        "password": "aaaaaaaaaaaaaaaaa",
+        "password_length": 17,
+        "boundary": "max+1"
+      },
+      "tags": ["regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-014",
+      "title": "Password 필드 입력값 마스킹(type=password) 적용 확인",
+      "priority": "P0",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-3"],
+      "ac_ref": ["US-003-AC-01"],
+      "type": "Positive",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Password 필드에 \"SuperSecretPassword!\"를 입력한다",
+          "expected": "입력값이 마스킹(●●●)으로 표시된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드의 type 속성을 확인한다",
+          "expected": "type=\"password\"가 적용되어 있다"
+        }
+      ],
+      "expected_result": "Password 필드의 HTML type 속성이 \"password\"이며, 화면에 입력한 패스워드 문자가 평문으로 노출되지 않고 마스킹 처리된다",
+      "test_data": {
+        "password": "SuperSecretPassword!"
+      },
+      "tags": ["smoke", "security", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-015",
+      "title": "/secure 페이지에서 로그아웃 성공 후 로그인 페이지로 이동",
+      "priority": "P0",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-4"],
+      "ac_ref": ["US-004-AC-01"],
+      "type": "Positive",
+      "preconditions": [
+        "유효한 자격증명(tomsmith / SuperSecretPassword!)으로 로그인하여 /secure 페이지에 있는 상태"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "/secure 페이지에서 \"Logout\" 버튼을 클릭한다",
+          "expected": "로그아웃 요청이 처리된다"
+        }
+      ],
+      "expected_result": "로그인 페이지(/login)로 리다이렉트되고, \"You logged out of the secure area!\" 메시지가 화면에 표시되며, 세션이 종료되어 다시 로그인이 필요한 상태가 된다",
+      "test_data": {},
+      "tags": ["smoke", "regression", "auth", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-016",
+      "title": "로그아웃 후 뒤로 가기 버튼으로 /secure 페이지 재접근 불가 확인",
+      "priority": "P0",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-4"],
+      "ac_ref": ["US-004-AC-02"],
+      "type": "Negative",
+      "preconditions": [
+        "유효한 자격증명으로 로그인하여 /secure 페이지에 방문한 이력이 있는 상태",
+        "로그아웃을 완료하여 로그인 페이지에 있는 상태"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "로그아웃 완료 후 브라우저 뒤로 가기 버튼을 클릭한다",
+          "expected": "뒤로 가기 요청이 처리된다"
+        },
+        {
+          "step": 2,
+          "action": "이동한 페이지의 URL을 확인한다",
+          "expected": "/login 페이지에 위치한다"
+        },
+        {
+          "step": 3,
+          "action": "화면에 /secure 페이지 내용이 표시되는지 확인한다",
+          "expected": "/secure 페이지 내용이 보이지 않는다"
+        }
+      ],
+      "expected_result": "/secure 페이지에 접근되지 않고 /login 페이지로 리다이렉트되며, /secure 페이지 내용이 캐시로 표시되지 않는다",
+      "test_data": {},
+      "tags": ["smoke", "regression", "auth", "security", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-017",
+      "title": "로그아웃 후 /secure 페이지 URL 직접 입력 시 로그인 페이지로 리다이렉트",
+      "priority": "P0",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-4"],
+      "ac_ref": ["US-004-AC-02"],
+      "type": "Negative",
+      "preconditions": [
+        "유효한 자격증명으로 로그인 후 로그아웃을 완료한 상태"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "주소창에 https://the-internet.herokuapp.com/secure 를 직접 입력하고 이동한다",
+          "expected": "URL 이동 요청이 처리된다"
+        },
+        {
+          "step": 2,
+          "action": "이동한 페이지의 URL을 확인한다",
+          "expected": "/login 페이지에 위치한다"
+        }
+      ],
+      "expected_result": "/secure 페이지가 표시되지 않고 /login 페이지로 리다이렉트되며, 로그아웃 상태에서 보호된 페이지에 직접 접근이 차단된다",
+      "test_data": {},
+      "tags": ["smoke", "regression", "auth", "security", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-018",
+      "title": "세션 만료(5분 비활성화) 후 /secure 페이지 접근 시 로그인 페이지로 리다이렉트",
+      "priority": "P0",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-4"],
+      "ac_ref": ["US-004-AC-02"],
+      "type": "Negative",
+      "preconditions": [
+        "유효한 자격증명으로 로그인하여 /secure 페이지에 있는 상태",
+        "마지막 사용자 활동으로부터 5분 이상 대기 가능한 환경"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "/secure 페이지에서 5분 동안 아무 동작을 하지 않고 대기한다",
+          "expected": "세션 만료 타이머가 작동한다"
+        },
+        {
+          "step": 2,
+          "action": "5분 경과 후 페이지를 새로고침하거나 /secure 내 링크를 클릭한다",
+          "expected": "세션 만료가 감지된다"
+        }
+      ],
+      "expected_result": "세션이 만료되어 /login 페이지로 리다이렉트되며, 재로그인 없이 /secure 페이지에 접근할 수 없다",
+      "test_data": {
+        "session_timeout_minutes": 5
+      },
+      "tags": ["regression", "auth", "security", "manual-only"]
+    },
+    {
+      "id": "TC-LOGIN-019",
+      "title": "Username과 Password 모두 비어 있을 때 커스텀 에러 메시지 표시",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-5"],
+      "ac_ref": ["US-005-AC-01"],
+      "type": "Negative",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태",
+        "Username 필드와 Password 필드가 모두 빈 상태"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "어떤 필드도 입력하지 않고 \"Login\" 버튼을 클릭한다",
+          "expected": "입력 유효성 검사가 실행된다"
+        }
+      ],
+      "expected_result": "로그인이 진행되지 않고 (서버로 요청이 전송되지 않음), 클라이언트 커스텀 에러 메시지가 한국어 및 영어로 동시 표시된다",
+      "test_data": {
+        "username": "",
+        "password": ""
+      },
+      "tags": ["regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-020",
+      "title": "Username만 비어 있을 때 Username 필수 입력 에러 메시지 표시",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-5"],
+      "ac_ref": ["US-005-AC-02"],
+      "type": "Negative",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드는 비워 두고 Password 필드에 \"anypassword\"를 입력한다",
+          "expected": "Password 필드에만 값이 입력된다"
+        },
+        {
+          "step": 3,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "입력 유효성 검사가 실행된다"
+        }
+      ],
+      "expected_result": "로그인이 진행되지 않고, Username 필수 입력에 대한 클라이언트 커스텀 에러 메시지가 한국어 및 영어로 동시 표시된다",
+      "test_data": {
+        "username": "",
+        "password": "anypassword"
+      },
+      "tags": ["regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-021",
+      "title": "Password만 비어 있을 때 Password 필수 입력 에러 메시지 표시",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-5"],
+      "ac_ref": ["US-005-AC-03"],
+      "type": "Negative",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \"tomsmith\"를 입력하고 Password 필드는 비워 둔다",
+          "expected": "Username 필드에만 값이 입력된다"
+        },
+        {
+          "step": 3,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "입력 유효성 검사가 실행된다"
+        }
+      ],
+      "expected_result": "로그인이 진행되지 않고, Password 필수 입력에 대한 클라이언트 커스텀 에러 메시지가 한국어 및 영어로 동시 표시된다",
+      "test_data": {
+        "username": "tomsmith",
+        "password": ""
+      },
+      "tags": ["regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-022",
+      "title": "Username 필드 XSS 스크립트 입력 시 실행 차단 확인",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-2"],
+      "ac_ref": ["US-002-AC-01"],
+      "type": "Security",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \"<script>alert('xss')</script>\"를 입력한다",
+          "expected": "스크립트 문자열이 입력된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드에 \"anypassword\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 4,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "요청이 처리된다"
+        }
+      ],
+      "expected_result": "브라우저 팝업(alert)이 실행되지 않고, 스크립트가 DOM에 실행 가능한 형태로 삽입되지 않으며, 에러 메시지 \"Your username is invalid!\"가 표시되거나 입력이 거부된다",
+      "test_data": {
+        "username": "<script>alert('xss')</script>",
+        "password": "anypassword"
+      },
+      "tags": ["security", "regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-023",
+      "title": "Password 필드 XSS 스크립트 입력 시 실행 차단 확인",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-3"],
+      "ac_ref": ["US-003-AC-01"],
+      "type": "Security",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \"tomsmith\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드에 \"<script>alert('xss')</script>\"를 입력한다",
+          "expected": "스크립트 문자열이 입력된다"
+        },
+        {
+          "step": 4,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "요청이 처리된다"
+        }
+      ],
+      "expected_result": "브라우저 팝업(alert)이 실행되지 않고, 스크립트가 DOM에 실행 가능한 형태로 삽입되지 않으며, 에러 메시지 \"Your password is invalid!\"가 표시되거나 입력이 거부된다",
+      "test_data": {
+        "username": "tomsmith",
+        "password": "<script>alert('xss')</script>"
+      },
+      "tags": ["security", "regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-024",
+      "title": "Username 필드 SQL Injection 입력 시 인증 우회 차단 확인",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-2"],
+      "ac_ref": ["US-002-AC-01"],
+      "type": "Security",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \"' OR '1'='1\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 3,
+          "action": "Password 필드에 \"' OR '1'='1\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 4,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "요청이 처리된다"
+        }
+      ],
+      "expected_result": "SQL Injection 구문으로 인증이 우회되지 않고, /secure 페이지로 이동하지 않으며, 에러 메시지 \"Your username is invalid!\" 또는 로그인 실패 메시지가 표시된다",
+      "test_data": {
+        "username": "' OR '1'='1",
+        "password": "' OR '1'='1"
+      },
+      "tags": ["security", "regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-025",
+      "title": "연속 10회 로그인 실패(Brute-force) 시 방어 동작 확인",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-2"],
+      "ac_ref": ["US-002-AC-01"],
+      "type": "Security",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태",
+        "로그아웃 상태 (세션 없음)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Username 필드에 \"wronguser1\", Password 필드에 \"wrongpass1\"을 입력하고 \"Login\" 버튼을 클릭한다",
+          "expected": "1회 로그인 실패 처리"
+        },
+        {
+          "step": 2,
+          "action": "1번 단계를 다른 잘못된 자격증명(\"wronguser2\"/\"wrongpass2\" ~ \"wronguser10\"/\"wrongpass10\")으로 반복하여 총 10회 로그인 실패를 발생시킨다",
+          "expected": "각 시도마다 실패 처리"
+        },
+        {
+          "step": 3,
+          "action": "10회 실패 후 시스템의 응답을 확인한다",
+          "expected": "방어 동작이 감지된다"
+        }
+      ],
+      "expected_result": "요청 차단, 일시적 잠금, CAPTCHA 표시, 또는 응답 지연 중 하나 이상의 Brute-force 방어 동작이 나타나며, 10회 이후에도 정상 속도로 계속 로그인 시도가 허용되지 않는다",
+      "test_data": {
+        "attempts": 10,
+        "credentials": [
+          {"username": "wronguser1", "password": "wrongpass1"},
+          {"username": "wronguser2", "password": "wrongpass2"},
+          {"username": "wronguser3", "password": "wrongpass3"},
+          {"username": "wronguser4", "password": "wrongpass4"},
+          {"username": "wronguser5", "password": "wrongpass5"},
+          {"username": "wronguser6", "password": "wrongpass6"},
+          {"username": "wronguser7", "password": "wrongpass7"},
+          {"username": "wronguser8", "password": "wrongpass8"},
+          {"username": "wronguser9", "password": "wrongpass9"},
+          {"username": "wronguser10", "password": "wrongpass10"}
+        ]
+      },
+      "tags": ["security", "regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-026",
+      "title": "에러 메시지 한국어/영어 동시 표시 확인",
+      "priority": "P1",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-2", "FR-3"],
+      "ac_ref": ["US-002-AC-01", "US-003-AC-01"],
+      "type": "Negative",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드에 \"invaliduser\"를 입력하고 Password 필드에 \"wrongpassword\"를 입력한다",
+          "expected": "입력된다"
+        },
+        {
+          "step": 3,
+          "action": "\"Login\" 버튼을 클릭한다",
+          "expected": "로그인 실패 처리"
+        },
+        {
+          "step": 4,
+          "action": "화면에 표시된 에러 메시지 텍스트를 확인한다",
+          "expected": "에러 메시지가 표시된다"
+        }
+      ],
+      "expected_result": "에러 메시지에 한국어 텍스트와 영어 텍스트가 모두 포함되어 표시되며, 두 언어 중 하나만 단독으로 표시되지 않는다",
+      "test_data": {
+        "username": "invaliduser",
+        "password": "wrongpassword"
+      },
+      "tags": ["regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-027",
+      "title": "모바일 뷰포트(390px)에서 로그인 폼 레이아웃 정상 표시 확인",
+      "priority": "P1",
+      "platform": ["mobile"],
+      "fr_ref": ["FR-1"],
+      "ac_ref": ["US-001-AC-01"],
+      "type": "Positive",
+      "preconditions": [
+        "Playwright 모바일 에뮬레이션(iPhone 14: 390×844) 환경 설정 완료",
+        "로그인 페이지에 접근 가능한 상태"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "모바일 뷰포트(390×844)로 https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "모바일 레이아웃의 로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드, Password 필드, \"Login\" 버튼이 모두 화면 내에 표시되는지 확인한다",
+          "expected": "세 요소가 모두 스크롤 없이 또는 자연스러운 스크롤 범위 내에 표시된다"
+        },
+        {
+          "step": 3,
+          "action": "Username 필드를 탭하여 가상 키보드가 나타난 후 \"Login\" 버튼이 가려지는지 확인한다",
+          "expected": "가상 키보드 표시 후 레이아웃 상태를 확인한다"
+        }
+      ],
+      "expected_result": "390×844 뷰포트에서 로그인 폼 요소가 잘리거나 겹치지 않고 표시되며, 가상 키보드 표시 시 \"Login\" 버튼이 완전히 가려지지 않거나 스크롤하여 접근 가능하다",
+      "test_data": {
+        "viewport": "390x844",
+        "device": "iPhone 14"
+      },
+      "tags": ["regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-028",
+      "title": "모바일 가로 회전(Landscape) 뷰포트에서 로그인 폼 정상 표시 확인",
+      "priority": "P2",
+      "platform": ["mobile"],
+      "fr_ref": ["FR-1"],
+      "ac_ref": ["US-001-AC-01"],
+      "type": "Positive",
+      "preconditions": [
+        "Playwright 모바일 에뮬레이션 가로 뷰포트(844×390) 환경 설정 완료"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "모바일 가로 뷰포트(844×390)로 https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "가로 방향 레이아웃의 로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Username 필드, Password 필드, \"Login\" 버튼이 화면 내에 표시되는지 확인한다",
+          "expected": "세 요소가 모두 접근 가능한 범위 내에 표시된다"
+        }
+      ],
+      "expected_result": "가로 방향 뷰포트에서 레이아웃이 깨지지 않고 정상 표시되며, 모든 폼 요소에 접근 가능하다",
+      "test_data": {
+        "viewport": "844x390",
+        "device": "iPhone 14 Landscape"
+      },
+      "tags": ["regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-029",
+      "title": "웹 Tab 키보드 내비게이션으로 포커스 이동 순서 확인",
+      "priority": "P2",
+      "platform": ["web"],
+      "fr_ref": ["FR-1"],
+      "ac_ref": ["US-001-AC-01"],
+      "type": "Positive",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태 (Chrome 1920px)"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Tab 키를 눌러 포커스를 이동한다",
+          "expected": "Username 필드로 포커스가 이동한다"
+        },
+        {
+          "step": 3,
+          "action": "Tab 키를 다시 한 번 누른다",
+          "expected": "Password 필드로 포커스가 이동한다"
+        },
+        {
+          "step": 4,
+          "action": "Tab 키를 다시 한 번 누른다",
+          "expected": "\"Login\" 버튼으로 포커스가 이동한다"
+        },
+        {
+          "step": 5,
+          "action": "Enter 키를 누른다",
+          "expected": "\"Login\" 버튼이 클릭된다"
+        }
+      ],
+      "expected_result": "Tab 키로 Username → Password → Login 버튼 순서로 포커스가 이동하며, Enter 키로 Login 버튼이 트리거된다",
+      "test_data": {},
+      "tags": ["regression", "automatable"]
+    },
+    {
+      "id": "TC-LOGIN-030",
+      "title": "네트워크 오프라인 상태에서 로그인 시도 시 에러 처리 확인",
+      "priority": "P2",
+      "platform": ["web", "mobile"],
+      "fr_ref": ["FR-1"],
+      "ac_ref": [],
+      "type": "Negative",
+      "preconditions": [
+        "로그인 페이지에 접근 가능한 상태",
+        "Playwright 네트워크 인터셉트(route)를 통한 오프라인 시뮬레이션 준비"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": "https://the-internet.herokuapp.com/login 에 접근한다",
+          "expected": "로그인 페이지가 표시된다"
+        },
+        {
+          "step": 2,
+          "action": "Playwright route를 통해 네트워크를 오프라인 상태로 차단한다",
+          "expected": "네트워크 요청이 차단된다"
+        },
+        {
+          "step": 3,
+          "action": "Username 필드에 \"tomsmith\", Password 필드에 \"SuperSecretPassword!\"를 입력하고 \"Login\" 버튼을 클릭한다",
+          "expected": "로그인 요청이 차단된다"
+        }
+      ],
+      "expected_result": "에러 메시지 또는 네트워크 오류 안내가 화면에 표시되며, 앱이 크래시되거나 무한 로딩 상태에 빠지지 않는다",
+      "test_data": {
+        "username": "tomsmith",
+        "password": "SuperSecretPassword!"
+      },
+      "tags": ["regression", "automatable"]
+    }
+  ]
+}
