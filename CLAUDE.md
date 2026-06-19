@@ -13,7 +13,7 @@
 |---|---|---|
 | qa-requirements-analyst | 요구사항 분석 | 01-analysis.md, 01-ambiguities.md |
 | test-case-author | 테스트케이스 작성 | 02-test-cases.md, 02-test-cases.json |
-| automation-engineer | 자동화 코드 생성 | 03-automation/web/, 03-automation/mobile/ |
+| automation-engineer | 자동화 코드 생성 | docs/qa/automation/web/, docs/qa/automation/mobile/ 하위 feature별 폴더 |
 
 ## 전체 워크플로우
 
@@ -36,7 +36,7 @@
    - 테스트케이스에 대한 사용자 확인을 받은 후에만 다음 단계 진행
 
 5. automation-engineer 호출
-   - 산출물: 03-automation/web/, 03-automation/mobile/
+   - 산출물: docs/qa/automation/web/, docs/qa/automation/mobile/ 하위 feature별 폴더 (산출물 저장 규칙 참고)
 
 ## 라우팅 규칙
 
@@ -53,11 +53,22 @@
 
 ## 산출물 저장 규칙
 
-- 모든 산출물은 `docs/qa/{feature-slug}/` 폴더 하위에 저장합니다.
+- 분석/테스트케이스 산출물(01-analysis.md, 01-ambiguities.md, 02-test-cases.md, 02-test-cases.json)은 `docs/qa/{feature-slug}/` 폴더 하위에 저장합니다.
 - feature-slug는 kebab-case입니다. 예: login-flow, cart-checkout
 - feature-slug는 반드시 사용자에게 먼저 확인합니다. 임의로 정하지 않습니다.
 - 폴더가 없으면 자동 생성합니다.
 - 기존 산출물을 덮어쓰지 않습니다. 변경이 필요하면 -v2 접미사를 붙입니다.
+
+### 자동화 코드 저장 규칙 (03-automation)
+
+- 자동화 코드는 feature별 폴더가 아니라 **공유 프로젝트** `docs/qa/automation/` 하위에 저장합니다.
+  (Playwright/Appium 프로젝트 설정, `node_modules`, `package.json` 등을 모든 feature가 공유합니다.)
+- 구조:
+  - `docs/qa/automation/web/pages/` — Page Object 클래스. **평탄 구조**로 둡니다 (예: `pages/LoginPage.ts`, `pages/AddRemoveElementsPage.ts`). Page Object는 실제 화면 단위이며 여러 feature가 같은 화면을 재사용할 수 있으므로 feature-slug 하위 폴더로 나누지 않습니다.
+  - `docs/qa/automation/web/tests/{feature-slug}/` — Playwright 테스트 스펙. 테스트는 시나리오 단위이므로 feature-slug 하위 폴더로 나눕니다.
+  - `docs/qa/automation/mobile/pages/`(평탄), `docs/qa/automation/mobile/tests/{feature-slug}/` — Appium 동일 구조
+- 새 feature의 자동화 코드를 추가할 때는 기존 feature의 pages/tests를 건드리지 않습니다. 새 Page Object는 `pages/` 바로 아래에, 새 테스트는 `tests/{feature-slug}/` 하위에 추가합니다.
+- `playwright.config.ts`, `package.json` 등 프로젝트 공통 설정 파일은 feature 추가만으로 변경하지 않습니다.
 
 ## 핸드오프 검증
 

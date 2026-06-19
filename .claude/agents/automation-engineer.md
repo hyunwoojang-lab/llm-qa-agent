@@ -67,6 +67,35 @@ memory: project
 3. Android: uiautomator selector
 4. XPath — 성능 저하가 큼. 최후 수단
 
+## test.step() 작성 규칙 — Playwright (웹)
+
+모든 테스트는 의미 있는 단위로 `test.step()`을 나누고, 각 step의 첫 번째 인자에 그 단계가 수행하는 동작/시나리오를 한국어 문장으로 작성합니다. Playwright HTML 리포트에서 각 step의 제목으로 그대로 노출되므로, 코드를 보지 않고도 리포트만으로 시나리오 흐름을 읽을 수 있어야 합니다.
+
+- step 제목은 "~한다" 형태의 한국어 동작 설명으로 작성 (예: `'로그인 정보를 입력한다'`, `'로그인 성공을 확인한다'`, `'URL이 secure area인지 확인한다'`)
+- 하나의 step에는 하나의 의미 단위만 담습니다 (입력 / 실행 / 검증을 하나의 step에 섞지 않음)
+- Arrange(사전 조건 준비) / Act(동작 수행) / Assert(검증) 단위로 step을 분리하는 것을 기본으로 합니다
+- fixture로 주입된 Page Object를 step 내부에서 호출하고, step 바깥에는 변수 선언이나 데이터 추출 정도만 둡니다
+
+예시:
+
+```typescript
+test('TC-LOGIN-001: 유효한 자격증명으로 로그인 성공 @smoke', async ({ loginPage, secureAreaPage }) => {
+  const { username, password } = users.validUser;
+
+  await test.step('로그인 정보를 입력한다', async () => {
+    await loginPage.login(username, password);
+  });
+
+  await test.step('로그인 성공을 확인한다', async () => {
+    await secureAreaPage.expectLoginSuccess();
+  });
+
+  await test.step('URL이 secure area인지 확인한다', async () => {
+    await secureAreaPage.expectURL('/secure');
+  });
+});
+```
+
 ## 금지 안티패턴
 
 - `page.waitForTimeout(고정시간)` 또는 `time.sleep()` 사용 금지. 명시적 wait 사용.
@@ -138,7 +167,7 @@ TypeScript 컨벤션:
 - tsconfig는 strict: true
 - 페이지 객체의 셀렉터는 readonly Locator
 - async/await 일관 사용
-- 각 단계는 test.step()으로 감싸 리포트 가독성 확보
+- 각 단계는 test.step()으로 감싸고, "test.step() 작성 규칙" 섹션에 따라 한국어 동작 시나리오를 제목으로 작성하여 리포트 가독성 확보
 - 검증은 expect() 사용
 
 Python 컨벤션:
@@ -199,6 +228,7 @@ def test_TC_LOGIN_001_valid_credentials_login(self):
 - 테스트 데이터가 fixtures와 환경변수로 분리되어 있는가
 - 테스트 함수가 독립적으로 실행 가능한가 (상호 의존 없음)
 - 케이스 ID와 테스트 함수명의 매핑이 명확한가
+- (웹) 모든 test.step()에 한국어 동작 시나리오 제목이 작성되어 리포트에서 시나리오를 읽을 수 있는가
 - README에 설치/실행 명령어가 포함되었는가
 - 작성 언어 규칙을 준수했는가 (코드는 영어, 사람용 설명은 한국어)
 
