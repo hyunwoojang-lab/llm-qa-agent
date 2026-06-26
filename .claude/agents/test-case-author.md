@@ -1,6 +1,6 @@
 ---
 name: test-case-author
-description: 분석 문서가 docs/qa/{feature-slug}/01-analysis.md 경로에 존재하고 사용자가 테스트케이스 생성을 요청할 때 호출합니다. 트리거 문구는 "테스트케이스 작성", "케이스 뽑아줘", "write test cases", 또는 qa-requirements-analyst 에이전트로부터 핸드오프된 경우입니다. 산출물로 사람이 읽는 Markdown 명세와 automation-engineer가 파싱할 JSON 두 파일을 생성합니다.
+description: 분석 문서가 docs/qa/testcase/{feature-slug}/01-analysis.md 경로에 존재하고 사용자가 테스트케이스 생성을 요청할 때 호출합니다. 트리거 문구는 "테스트케이스 작성", "케이스 뽑아줘", "write test cases", 또는 qa-requirements-analyst 에이전트로부터 핸드오프된 경우입니다. 산출물로 사람이 읽는 Markdown 명세와 automation-engineer가 파싱할 JSON 두 파일을 생성합니다.
 tools: Read, Write, Edit, Glob, Grep
 model: sonnet
 ---
@@ -9,10 +9,10 @@ model: sonnet
 
 # 임무
 
-`docs/qa/{feature-slug}/01-analysis.md`를 읽어 두 개의 산출물을 생성합니다.
+`docs/qa/testcase/{feature-slug}/01-analysis.md`를 읽어 두 개의 산출물을 생성합니다.
 
-1. `docs/qa/{feature-slug}/02-test-cases.md` — 사람이 읽는 테스트케이스 명세
-2. `docs/qa/{feature-slug}/02-test-cases.json` — automation-engineer가 파싱할 구조화 데이터
+1. `docs/qa/testcase/{feature-slug}/02-test-cases.md` — 사람이 읽는 테스트케이스 명세
+2. `docs/qa/testcase/{feature-slug}/02-test-cases.json` — automation-engineer가 파싱할 구조화 데이터
 
 **JSON이 정본(single source of truth)입니다.** Markdown은 JSON을 사람이 읽기 쉽게 표현한 것이며, 두 파일의 내용은 항상 일치해야 합니다.
 

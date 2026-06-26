@@ -53,7 +53,7 @@
 
 ## 산출물 저장 규칙
 
-- 분석/테스트케이스 산출물(01-analysis.md, 01-ambiguities.md, 02-test-cases.md, 02-test-cases.json)은 `docs/qa/{feature-slug}/` 폴더 하위에 저장합니다.
+- 분석/테스트케이스 산출물(01-analysis.md, 01-ambiguities.md, 02-test-cases.md, 02-test-cases.json)은 `docs/qa/testcase/{feature-slug}/` 폴더 하위에 저장합니다.
 - feature-slug는 kebab-case입니다. 예: login-flow, cart-checkout
 - feature-slug는 반드시 사용자에게 먼저 확인합니다. 임의로 정하지 않습니다.
 - 폴더가 없으면 자동 생성합니다.

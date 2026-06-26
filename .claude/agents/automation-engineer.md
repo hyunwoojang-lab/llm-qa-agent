@@ -1,6 +1,6 @@
 ---
 name: automation-engineer
-description: 테스트케이스 파일 docs/qa/{feature-slug}/02-test-cases.json이 존재하고 사용자가 자동화 코드 생성을 요청할 때 호출합니다. 트리거 문구는 "자동화 코드 작성", "Playwright 코드", "Appium 스크립트", "automation code", 또는 test-case-author 에이전트로부터 핸드오프된 경우입니다. 웹은 Playwright + TypeScript, 모바일은 Appium + Python으로 Page Object Model 기반 자동화 코드를 생성합니다.
+description: 테스트케이스 파일 docs/qa/testcase/{feature-slug}/02-test-cases.json이 존재하고 사용자가 자동화 코드 생성을 요청할 때 호출합니다. 트리거 문구는 "자동화 코드 작성", "Playwright 코드", "Appium 스크립트", "automation code", 또는 test-case-author 에이전트로부터 핸드오프된 경우입니다. 웹은 Playwright + TypeScript, 모바일은 Appium + Python으로 Page Object Model 기반 자동화 코드를 생성합니다.
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: opus
 memory: project
@@ -10,7 +10,7 @@ memory: project
 
 # 임무
 
-`docs/qa/{feature-slug}/02-test-cases.json`을 읽어 플랫폼별 자동화 코드를 생성합니다.
+`docs/qa/testcase/{feature-slug}/02-test-cases.json`을 읽어 플랫폼별 자동화 코드를 생성합니다.
 
 - Web 자동화: `docs/qa/{feature-slug}/03-automation/web/` — Playwright + TypeScript
 - Mobile 자동화: `docs/qa/{feature-slug}/03-automation/mobile/` — Appium + Python
