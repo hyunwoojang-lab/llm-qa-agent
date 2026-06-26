@@ -177,15 +177,28 @@ qa-agents/
 │   ├── qa-requirements-analyst.md     # ① 요구사항 분석
 │   ├── test-case-author.md            # ② 테스트케이스 작성 (검수 로직 포함)
 │   └── automation-engineer.md         # ⑤ Automation
-└── docs/qa/login-flow/                # 드라이런 산출물
-    ├── 01-analysis.md
-    ├── 01-ambiguities.md
-    ├── 02-test-cases.json
-    └── 03-automation/web/             # Playwright 코드 (19 tests)
-        ├── pages/
-        ├── tests/
-        └── playwright.config.ts
+└── docs/qa/
+    ├── testcase/                      # feature별 분석·테스트케이스 산출물
+    │   ├── login-flow/                # 드라이런 산출물
+    │   │   ├── 01-analysis.md
+    │   │   ├── 01-ambiguities.md
+    │   │   ├── 02-test-cases.md
+    │   │   └── 02-test-cases.json
+    │   ├── add-remove-elements/
+    │   └── checkboxes/
+    └── automation/                    # Playwright/Appium 공유 프로젝트 (모든 feature 공유)
+        └── web/
+            ├── pages/                 # Page Object, 화면 단위 평탄 구조
+            │   ├── LoginPage.ts
+            │   └── AddRemoveElementsPage.ts
+            ├── tests/                 # 테스트 스펙, feature-slug 하위 폴더
+            │   ├── login-flow/
+            │   └── add-remove-elements/
+            ├── fixtures/
+            └── playwright.config.ts
 ```
+
+> 분석/테스트케이스 산출물은 `docs/qa/testcase/{feature-slug}/`에, 자동화 코드는 feature별 폴더가 아닌 `docs/qa/automation/`의 공유 프로젝트에 저장합니다 (자세한 규칙은 [CLAUDE.md](CLAUDE.md) 참고).
 
 ---
 
